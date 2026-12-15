@@ -1,5 +1,10 @@
 # Supported startup class receipt
 
+> Historical slice receipt for commit `338c8fa4ef9cd2a56873966a0ab077dc5819da4f`.
+> `cocotex.cls` remains unchanged at the digest below; for the subsequent
+> regeneration of `coco-floats.sty` from maintained CoCoTeX `229e059eb6bf274419ba098d7764710f4914a497`,
+> see the [float-anchor receipt](float-anchors.md).
+
 This slice replaces only `cocotex.cls`, generating the supported CoCoTeX 0.4.0
 class from [the maintained source change](https://github.com/cartavelio/CoCoTeX/pull/1).
 It loads `kvoptions-patch` only on LaTeX formats before `2020/10/01`, retaining
@@ -12,7 +17,7 @@ the existing class and language option processing.
 | Original CoCoTeX source | `9c71be6ff1075b9535d13ddacc894a11e236b1af` |
 | Maintained CoCoTeX source | `f76c3103f2ce500a89ee3bc6a125409bbcfd68e9` |
 | Runtime base and retained helper tree | `ed41b568accfed686f30d3e0d83324e59c0235f9` |
-| Effective runtime | The commit containing this receipt; identify it with `git rev-parse HEAD` in the paired checkout |
+| Effective runtime for this slice | `338c8fa4ef9cd2a56873966a0ab077dc5819da4f` |
 
 The original runtime contains 78 tracked files. At generation, its other 77
 files retained the base revision's bytes and modes, and the class retained
