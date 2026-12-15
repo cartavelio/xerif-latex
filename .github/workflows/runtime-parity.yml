@@ -20,7 +20,7 @@ jobs:
       - uses: ruby/setup-ruby@f9c4492e86def3e644ab32a0ef185eda5b0c20d0
         with:
           ruby-version: '3.1.7'
-      - name: Install TeX Live from the source workflow's Ubuntu snapshot
+      - name: Install TeX Live and Python PDF checker from the source workflow's Ubuntu snapshot
         run: |
           sources="$RUNNER_TEMP/texlive.list"
           for suite in noble noble-updates noble-security; do
@@ -28,11 +28,11 @@ jobs:
           done > "$sources"
           apt_sources=(-o "Dir::Etc::sourcelist=$sources" -o Dir::Etc::sourceparts=-)
           sudo apt-get "${apt_sources[@]}" update
-          sudo apt-get "${apt_sources[@]}" install -y --no-install-recommends texlive-latex-base
+          sudo apt-get "${apt_sources[@]}" install -y --no-install-recommends texlive-latex-extra python3-pypdf
       - name: Generate from the maintained source and compare runtime bytes
         run: |
           set -euo pipefail
-          source_pin=f76c3103f2ce500a89ee3bc6a125409bbcfd68e9
+          source_pin=229e059eb6bf274419ba098d7764710f4914a497
           source_root="$RUNNER_TEMP/cocotex-source"
           git clone https://github.com/cartavelio/CoCoTeX.git "$source_root"
           git -C "$source_root" checkout --detach "$source_pin"
@@ -44,15 +44,39 @@ jobs:
             export BUNDLE_PATH="$RUNNER_TEMP/gems"
             ( cd lib/ruby && BUNDLE_FROZEN=false bundle install )
             ./build.sh build --keep-temp --no-color
+            ( cd build && sha256sum --check "$source_root/lib/install/generated.sha256" )
+            find build -maxdepth 1 -type f -printf '%f\n' | LC_ALL=C sort > "$RUNNER_TEMP/actual-outputs"
+            awk '{print $2}' "$source_root/lib/install/generated.sha256" | LC_ALL=C sort > "$RUNNER_TEMP/expected-outputs"
+            cmp "$RUNNER_TEMP/expected-outputs" "$RUNNER_TEMP/actual-outputs"
             echo '29ac17c9be114cec94af6d661d01eae0e4ea732ab8c1a106f36b909dbf17cfc2  build/cocotex.cls' | sha256sum --check
-            for file in cocotex.cls coco-accessibility.lua coco-{accessibility,common,floats,frame,headings,kernel,lists,meta,notes,script,title}.sty; do
+            echo '5a8087a00713688c6d2f6a2add1bc44b4f7db1d902f208e8ab633e6472997864  build/coco-floats.sty' | sha256sum --check
+            while read -r file; do
               cmp "build/$file" "$GITHUB_WORKSPACE/$file"
-            done
+            done < "$RUNNER_TEMP/expected-outputs"
           )
+      - name: Verify float PDF behavior against runtime files
+        run: |
+          set -euo pipefail
+          workspace=$(realpath "$GITHUB_WORKSPACE")
+          source_root="$RUNNER_TEMP/cocotex-source"
+          float_dir="$RUNNER_TEMP/float-check"
+          mkdir -p "$float_dir"
+          cp "$source_root/lib/install/float-regression.tex" "$float_dir/"
+          (
+            cd "$float_dir"
+            TEXINPUTS="$workspace:" pdflatex -recorder -no-shell-escape -halt-on-error -interaction=nonstopmode float-regression.tex > float-pass1.stdout
+            TEXINPUTS="$workspace:" pdflatex -recorder -no-shell-escape -halt-on-error -interaction=nonstopmode float-regression.tex > float-pass2.stdout
+            grep -Fx "INPUT $workspace/coco-floats.sty" float-regression.fls
+            grep -Fx "INPUT $workspace/coco-common.sty" float-regression.fls
+            grep -Fx "INPUT $workspace/coco-kernel.sty" float-regression.fls
+          )
+          python3 "$source_root/lib/install/check-floats.py" "$float_dir"
       - name: Verify retained runtime bytes and Git modes
         run: |
-          # Only the generated class and documentation/CI metadata may differ.
+          set -euo pipefail
+          # Only the maintained generated files and documentation/CI metadata may differ.
           git diff --exit-code ed41b568accfed686f30d3e0d83324e59c0235f9 HEAD -- . \
-            ':(exclude)cocotex.cls' ':(exclude)README.md' \
+            ':(exclude)cocotex.cls' ':(exclude)coco-floats.sty' ':(exclude)README.md' \
             ':(exclude)provenance/**' ':(exclude).github/**'
           test "$(git ls-tree HEAD cocotex.cls | cut -d ' ' -f 1)" = 100755
+          test "$(git ls-tree HEAD coco-floats.sty | cut -d ' ' -f 1)" = 100755
