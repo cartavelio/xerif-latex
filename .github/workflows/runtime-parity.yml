@@ -22,13 +22,32 @@ jobs:
           ruby-version: '3.1.7'
       - name: Install TeX Live and Python PDF checker from the source workflow's Ubuntu snapshot
         run: |
+          set -euo pipefail
           sources="$RUNNER_TEMP/texlive.list"
           for suite in noble noble-updates noble-security; do
             echo "deb [check-valid-until=no] https://snapshot.ubuntu.com/ubuntu/20261111T000000Z/ $suite main universe"
           done > "$sources"
-          apt_sources=(-o "Dir::Etc::sourcelist=$sources" -o Dir::Etc::sourceparts=-)
-          sudo apt-get "${apt_sources[@]}" update
-          sudo apt-get "${apt_sources[@]}" install -y --no-install-recommends texlive-latex-extra python3-pypdf
+          apt_opts=(
+            -o "Dir::Etc::sourcelist=$sources"
+            -o Dir::Etc::sourceparts=-
+            -o Acquire::Retries=5
+          )
+          run_apt() {
+            local attempt rc
+            for attempt in 1 2 3; do
+              rc=0
+              sudo apt-get "${apt_opts[@]}" "$@" || rc=$?
+              if [ "$rc" -eq 0 ]; then
+                return 0
+              fi
+              if [ "$attempt" -eq 3 ]; then
+                return "$rc"
+              fi
+              sleep 15
+            done
+          }
+          run_apt update
+          run_apt install -y --no-install-recommends texlive-latex-extra python3-pypdf
       - name: Generate from the maintained source and compare runtime bytes
         run: |
           set -euo pipefail
