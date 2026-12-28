@@ -117,8 +117,10 @@ dual-notes regression (`lib/install/notes-regression.tex`) compiled cleanly
 over two passes with LuaHBTeX (TeX Live 2026) and `-recorder` verified
 `coco-notes.sty` loaded directly from the runtime checkout. A class-option
 smoke document loading `\documentclass[main=english,pubtype=mono,dualnotes,resetfootnotesperchapter,resetendnotesperchapter]{cocotex}`
-verified `cocotex.cls` and `coco-notes.sty` loaded from the runtime checkout
-with no `Unused global option` warnings.
+verified `cocotex.cls` and `coco-notes.sty` loaded from the runtime checkout,
+confirmed all three note options (`dualnotes`, `resetfootnotesperchapter`,
+`resetendnotesperchapter`) were recognized (not reported among unused global
+options), and emitted independent footnote and endnote stream labels.
 
 The `Runtime parity` GitHub Actions workflow pins
 `45963196309a03a8eea46320bd6124d5fdfb540c`, runs the unmodified Ruby 3.1.7
