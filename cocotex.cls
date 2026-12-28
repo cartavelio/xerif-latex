@@ -62,8 +62,13 @@
 \DeclareOptionX{nofigs}{\PassOptionsToPackage{\CurrentOption}{coco-floats}}
 \DeclareOptionX{ennotoc}{\PassOptionsToPackage{\CurrentOption}{coco-notes}}
 \DeclareOptionX{endnotes}{\PassOptionsToPackage{\CurrentOption}{coco-notes}}
+\DeclareOptionX{dualnotes}{\PassOptionsToPackage{\CurrentOption}{coco-notes}}
 \DeclareOptionX{resetnotesperchapter}{\PassOptionsToPackage{\CurrentOption}{coco-notes}}
+\DeclareOptionX{resetfootnotesperchapter}{\PassOptionsToPackage{\CurrentOption}{coco-notes}}
+\DeclareOptionX{resetendnotesperchapter}{\PassOptionsToPackage{\CurrentOption}{coco-notes}}
 \DeclareOptionX{endnotesperchapter}{\PassOptionsToPackage{\CurrentOption}{coco-notes}}
+\DeclareOptionX{endnoteswithchapters}{\PassOptionsToPackage{\CurrentOption}{coco-notes}}
+\DeclareOptionX{endnotelinks}{\PassOptionsToPackage{\CurrentOption}{coco-notes}}
 \ProcessOptionsX
 \ifx\tp@no@pdf@compression\relax
   \AtBeginDocument{%

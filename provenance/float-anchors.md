@@ -1,5 +1,11 @@
 # Float-anchor runtime receipt
 
+> Historical slice receipt for commit `85b6f044dcb9bf6c021a8eb29a0979c1debee38b`.
+> `coco-floats.sty` remains unchanged at the digest below; for the subsequent
+> regeneration of `cocotex.cls` and `coco-notes.sty` from maintained CoCoTeX
+> `45963196309a03a8eea46320bd6124d5fdfb540c`, see the
+> [dual-notes receipt](dual-notes.md).
+
 This update regenerates the CoCoTeX-generated runtime file `coco-floats.sty`
 from [the maintained CoCoTeX float-anchor fix](https://github.com/cartavelio/CoCoTeX/pull/2)
 (`229e059eb6bf274419ba098d7764710f4914a497`), while preserving the maintained

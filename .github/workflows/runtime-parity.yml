@@ -51,7 +51,7 @@ jobs:
       - name: Generate from the maintained source and compare runtime bytes
         run: |
           set -euo pipefail
-          source_pin=229e059eb6bf274419ba098d7764710f4914a497
+          source_pin=45963196309a03a8eea46320bd6124d5fdfb540c
           source_root="$RUNNER_TEMP/cocotex-source"
           git clone https://github.com/cartavelio/CoCoTeX.git "$source_root"
           git -C "$source_root" checkout --detach "$source_pin"
@@ -67,8 +67,9 @@ jobs:
             find build -maxdepth 1 -type f -printf '%f\n' | LC_ALL=C sort > "$RUNNER_TEMP/actual-outputs"
             awk '{print $2}' "$source_root/lib/install/generated.sha256" | LC_ALL=C sort > "$RUNNER_TEMP/expected-outputs"
             cmp "$RUNNER_TEMP/expected-outputs" "$RUNNER_TEMP/actual-outputs"
-            echo '29ac17c9be114cec94af6d661d01eae0e4ea732ab8c1a106f36b909dbf17cfc2  build/cocotex.cls' | sha256sum --check
+            echo '25bbf547c59a3e65203e175c591455178f3bd0fdb7e9fa270550390ca3f88b7a  build/cocotex.cls' | sha256sum --check
             echo '5a8087a00713688c6d2f6a2add1bc44b4f7db1d902f208e8ab633e6472997864  build/coco-floats.sty' | sha256sum --check
+            echo '6126370576cbe23d60f1ca433be9d075089930481351eca8c07c8c8d4e8b4ae1  build/coco-notes.sty' | sha256sum --check
             while read -r file; do
               cmp "build/$file" "$GITHUB_WORKSPACE/$file"
             done < "$RUNNER_TEMP/expected-outputs"
@@ -90,12 +91,27 @@ jobs:
             grep -Fx "INPUT $workspace/coco-kernel.sty" float-regression.fls
           )
           python3 "$source_root/lib/install/check-floats.py" "$float_dir"
+      - name: Verify dual-notes PDF behavior against runtime files
+        run: |
+          set -euo pipefail
+          workspace=$(realpath "$GITHUB_WORKSPACE")
+          source_root="$RUNNER_TEMP/cocotex-source"
+          notes_dir="$RUNNER_TEMP/notes-check"
+          mkdir -p "$notes_dir"
+          cp "$source_root/lib/install/notes-regression.tex" "$notes_dir/"
+          (
+            cd "$notes_dir"
+            TEXINPUTS="$workspace:" pdflatex -recorder -no-shell-escape -halt-on-error -interaction=nonstopmode notes-regression.tex > notes-pass1.stdout
+            TEXINPUTS="$workspace:" pdflatex -recorder -no-shell-escape -halt-on-error -interaction=nonstopmode notes-regression.tex > notes-pass2.stdout
+            grep -Fx "INPUT $workspace/coco-notes.sty" notes-regression.fls
+          )
       - name: Verify retained runtime bytes and Git modes
         run: |
           set -euo pipefail
           # Only the maintained generated files and documentation/CI metadata may differ.
           git diff --exit-code ed41b568accfed686f30d3e0d83324e59c0235f9 HEAD -- . \
-            ':(exclude)cocotex.cls' ':(exclude)coco-floats.sty' ':(exclude)README.md' \
+            ':(exclude)cocotex.cls' ':(exclude)coco-floats.sty' ':(exclude)coco-notes.sty' ':(exclude)README.md' \
             ':(exclude)provenance/**' ':(exclude).github/**'
           test "$(git ls-tree HEAD cocotex.cls | cut -d ' ' -f 1)" = 100755
           test "$(git ls-tree HEAD coco-floats.sty | cut -d ' ' -f 1)" = 100755
+          test "$(git ls-tree HEAD coco-notes.sty | cut -d ' ' -f 1)" = 100755
