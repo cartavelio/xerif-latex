@@ -51,7 +51,7 @@ jobs:
       - name: Generate from the maintained source and compare runtime bytes
         run: |
           set -euo pipefail
-          source_pin=b2900db1890afcf29a5fe96ce0f7926301b0036b
+          source_pin=586fda01621e3b7058feb835769fd9b796afba38
           source_root="$RUNNER_TEMP/cocotex-source"
           git clone https://github.com/cartavelio/CoCoTeX.git "$source_root"
           git -C "$source_root" checkout --detach "$source_pin"
@@ -69,7 +69,9 @@ jobs:
             cmp "$RUNNER_TEMP/expected-outputs" "$RUNNER_TEMP/actual-outputs"
             echo '25bbf547c59a3e65203e175c591455178f3bd0fdb7e9fa270550390ca3f88b7a  build/cocotex.cls' | sha256sum --check
             echo '5a8087a00713688c6d2f6a2add1bc44b4f7db1d902f208e8ab633e6472997864  build/coco-floats.sty' | sha256sum --check
-            echo 'e1e29df6c5686280d7395f18b11f960a8def89afa9b4648a9626a4dea87e74a6  build/coco-notes.sty' | sha256sum --check
+            echo '8dc479d352f7bde4f4cd8860d382815e405f4be60826ac02f975664895167c9d  build/coco-common.sty' | sha256sum --check
+            echo '42e97ba635e9695b7c8f94bfeae361a72bf257299dba811765dd9b242c4e74f6  build/coco-notes.sty' | sha256sum --check
+            echo '4648b62801aeac9be03890c718c1c39e0526da3f4bdc2c6b84d0952d948e9e05  build/coco-title.sty' | sha256sum --check
             while read -r file; do
               cmp "build/$file" "$GITHUB_WORKSPACE/$file"
             done < "$RUNNER_TEMP/expected-outputs"
@@ -137,8 +139,10 @@ jobs:
           set -euo pipefail
           # Only the maintained generated files and documentation/CI metadata may differ.
           git diff --exit-code ed41b568accfed686f30d3e0d83324e59c0235f9 HEAD -- . \
-            ':(exclude)cocotex.cls' ':(exclude)coco-floats.sty' ':(exclude)coco-notes.sty' ':(exclude)README.md' \
+            ':(exclude)cocotex.cls' ':(exclude)coco-floats.sty' ':(exclude)coco-notes.sty' ':(exclude)coco-common.sty' ':(exclude)coco-title.sty' ':(exclude)README.md' \
             ':(exclude)provenance/**' ':(exclude).github/**'
           test "$(git ls-tree HEAD cocotex.cls | cut -d ' ' -f 1)" = 100755
           test "$(git ls-tree HEAD coco-floats.sty | cut -d ' ' -f 1)" = 100755
           test "$(git ls-tree HEAD coco-notes.sty | cut -d ' ' -f 1)" = 100755
+          test "$(git ls-tree HEAD coco-common.sty | cut -d ' ' -f 1)" = 100755
+          test "$(git ls-tree HEAD coco-title.sty | cut -d ' ' -f 1)" = 100755
