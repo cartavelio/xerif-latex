@@ -1,5 +1,11 @@
 # Dual-notes runtime receipt
 
+> Historical slice receipt for commit `38e1b505e342c7eb43e247e162fe2465ed8bd515`.
+> `cocotex.cls` remains unchanged at the digest below; for the subsequent
+> regeneration of `coco-notes.sty` from maintained CoCoTeX
+> `b2900db1890afcf29a5fe96ce0f7926301b0036b`, see the
+> [table-footnote receipt](table-footnotes.md).
+
 This update regenerates the CoCoTeX-generated runtime files `cocotex.cls` and
 `coco-notes.sty` from
 [the maintained CoCoTeX dual-notes change](https://github.com/cartavelio/CoCoTeX/pull/3)

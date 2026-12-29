@@ -51,7 +51,7 @@ jobs:
       - name: Generate from the maintained source and compare runtime bytes
         run: |
           set -euo pipefail
-          source_pin=45963196309a03a8eea46320bd6124d5fdfb540c
+          source_pin=b2900db1890afcf29a5fe96ce0f7926301b0036b
           source_root="$RUNNER_TEMP/cocotex-source"
           git clone https://github.com/cartavelio/CoCoTeX.git "$source_root"
           git -C "$source_root" checkout --detach "$source_pin"
@@ -69,7 +69,7 @@ jobs:
             cmp "$RUNNER_TEMP/expected-outputs" "$RUNNER_TEMP/actual-outputs"
             echo '25bbf547c59a3e65203e175c591455178f3bd0fdb7e9fa270550390ca3f88b7a  build/cocotex.cls' | sha256sum --check
             echo '5a8087a00713688c6d2f6a2add1bc44b4f7db1d902f208e8ab633e6472997864  build/coco-floats.sty' | sha256sum --check
-            echo '6126370576cbe23d60f1ca433be9d075089930481351eca8c07c8c8d4e8b4ae1  build/coco-notes.sty' | sha256sum --check
+            echo 'e1e29df6c5686280d7395f18b11f960a8def89afa9b4648a9626a4dea87e74a6  build/coco-notes.sty' | sha256sum --check
             while read -r file; do
               cmp "build/$file" "$GITHUB_WORKSPACE/$file"
             done < "$RUNNER_TEMP/expected-outputs"
@@ -105,6 +105,33 @@ jobs:
             TEXINPUTS="$workspace:" pdflatex -recorder -no-shell-escape -halt-on-error -interaction=nonstopmode notes-regression.tex > notes-pass2.stdout
             grep -Fx "INPUT $workspace/coco-notes.sty" notes-regression.fls
           )
+      - name: Verify table-footnote PDF behavior against runtime files
+        run: |
+          set -euo pipefail
+          workspace=$(realpath "$GITHUB_WORKSPACE")
+          source_root="$RUNNER_TEMP/cocotex-source"
+          scratch="$RUNNER_TEMP/table-footnotes-check"
+          mkdir -p "$scratch/build-one"
+          cp "$source_root"/lib/install/table-footnotes-{hyperref,plain}-regression.tex "$scratch/build-one/"
+          # Reuse the pinned source's own mark, page, and link-target assertions.
+          sed -n '/^    check_table_footnotes_run() {$/,/^    }$/p' "$source_root/lib/install/check-docstrip.sh" > "$scratch/check-function.sh"
+          . "$scratch/check-function.sh"
+          run_variant() {
+            local job=$1 expect_hyperref=$2 input=$3 pass
+            (
+              cd "$scratch/build-one"
+              for pass in 1 2; do
+                TEXINPUTS="$workspace:" pdflatex -recorder -no-shell-escape -halt-on-error -interaction=nonstopmode -jobname="$job" "$input" > "$job-pass$pass.stdout"
+              done
+              grep -Fx "INPUT $workspace/coco-notes.sty" "$job.fls"
+              grep -Fx "INPUT $workspace/htmltabs.sty" "$job.fls"
+            )
+            check_table_footnotes_run "$job" "$expect_hyperref"
+          }
+          run_variant table-footnotes-hyperref-regression 1 '\input{table-footnotes-hyperref-regression.tex}'
+          run_variant table-footnotes-hyperref-before 1 '\def\loadhyperrefbefore{1}\input{table-footnotes-hyperref-regression.tex}'
+          run_variant table-footnotes-plain-regression 0 '\input{table-footnotes-plain-regression.tex}'
+          run_variant table-footnotes-plain-htmltabs-first 0 '\def\loadhtmltabsbefore{1}\input{table-footnotes-plain-regression.tex}'
       - name: Verify retained runtime bytes and Git modes
         run: |
           set -euo pipefail
