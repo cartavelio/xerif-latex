@@ -103,10 +103,13 @@
 }
 \def\tp@title@process@bkt{%
   \let\tpBreak\space
-  \protected@xdef\@title{\tpUseProperty{doc-book-title}}%
+  \begingroup
+    \csname tp@gobble@endnotes\endcsname
+    \protected@xdef\@title{\tpUseProperty{doc-book-title}}%
+    \protected@edef\tp@run@book@title{\tpUseProperty{run-book-title}}%
+    \expandafter\gdef\expandafter\tpRunBookTitle\expandafter{\tp@run@book@title}%
+  \endgroup
   \tp@write@pdf@meta{pdftitle}{Title}{\@title}%
-  \protected@edef\tp@run@book@title{\tpUseProperty{run-book-title}}%
-  \expandafter\gdef\expandafter\tpRunBookTitle\expandafter{\tp@run@book@title}%
 }
 \def\tp@title@process@bka{%
   \@tempswatrue
