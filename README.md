@@ -7,7 +7,8 @@ Kernel](https://github.com/transpect/CoCoTeX) and helper files.
 
 For the maintained runtime's compatibility, source, and reproduction
 instructions, see the [startup class receipt](provenance/startup-class.md),
-the [float-anchor receipt](provenance/float-anchors.md), and
-the [dual-notes receipt](provenance/dual-notes.md).
+the [float-anchor receipt](provenance/float-anchors.md),
+the [dual-notes receipt](provenance/dual-notes.md), and
+the [table-footnote receipt](provenance/table-footnotes.md).
 
 
